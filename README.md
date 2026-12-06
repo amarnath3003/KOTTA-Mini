@@ -24,11 +24,16 @@ Inspired by **KAME32** (*JavierIH*), **Sesame Bot** (*Dorian Todd*), and **RealA
 
 | Directory / File | Description |
 | :--- | :--- |
-| [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | Master architectural, mechanical, electrical, and V3 dimensional specification |
-| [`cad/parameters.json`](cad/parameters.json) | V3.0.0 single-source parametric tolerances, joint coordinates & PCB screw grids |
-| [`cad/exports/stl/`](cad/exports/stl/) | Final V3 high-refinement printable `.stl` meshes (`01` through `08B`) |
-| [`cad/exports/step/`](cad/exports/step/) | Individual component `.step` files + `KOTTA_Mini_V3_Kinematic_Assembly.step` |
-| [`docs/bom_and_fasteners.md`](docs/bom_and_fasteners.md) | Complete BOM, `M3/M2.5/M2` fastener map & V3 STL print manifest |
+| [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) | Master architectural, mechanical, electrical, and V4 PLA dimensional specification |
+| [`docs/pla_printing_and_preassembly_checklist.md`](docs/pla_printing_and_preassembly_checklist.md) | **START HERE FOR 3D PRINTING:** Exact PLA slicer profiles, 13-part manifest & fit-test guide |
+| [`cad/parameters.json`](cad/parameters.json) | V4.0.0 single-source parametric tolerances, joint coordinates & PCB screw grids |
+| [`cad/exports/stl_pla_print_ready/`](cad/exports/stl_pla_print_ready/) | **13 Watertight, Bed-Oriented Slicer-Ready `.stl` Meshes (`00` through `10`)** |
+| [`cad/exports/stl/`](cad/exports/stl/) | Native CAD local-frame `.stl` exports (used by URDF generator) |
+| [`cad/exports/step/`](cad/exports/step/) | Individual component `.step` files + `KOTTA_Mini_V4_PLA_Master_Assembly.step` |
+| [`firmware/esp32_kotta_v4/`](firmware/esp32_kotta_v4/) | **ESP32 `1500 µs` Horn Zero-Calibration, Wi-Fi NVS Trim UI (`192.168.4.1`) & 50 Hz Gait Engine** |
+| [`urdf/`](urdf/) | `639.5 g` real-world URDF + meter-scale meshes (`generate_urdf.py`, `validate_urdf.py`) |
+| [`sim/`](sim/) | Live MuJoCo Studio 4-bar + O-ring tendon digital twin (`sim_plugin.py`, `viewer_plugin.py`) |
+| [`docs/bom_and_fasteners.md`](docs/bom_and_fasteners.md) | Complete BOM, `M3/M2.5/M2` fastener map, O-ring specs & print manifest |
 | [`docs/kinematics_and_4bar.md`](docs/kinematics_and_4bar.md) | Bilateral X-stance geometry, `2.01:1` 4-bar closed-form IK & SG90 torque proof |
 | [`docs/wiring_and_power.md`](docs/wiring_and_power.md) | 12-ch servo mapping, single-buck brownout filter & ESP32/RasPi 3 pinouts |
 | [`docs/assembly_and_calibration.md`](docs/assembly_and_calibration.md) | Step-by-step electronics mounting, `5.20 V` buck setup & `90°` servo zeroing guide |

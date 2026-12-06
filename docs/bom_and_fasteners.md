@@ -9,9 +9,11 @@
 | **Main MCU** | **ESP32 DevKit V1 (30-Pin)** (`52.0 × 28.4 mm`) | 1 | Tier 2 Left pin-header relief cradle (zero stock PCB holes required!) locked by 1-screw `04_ESP32_Retainer_Clip` |
 | **Servo Driver** | **12/16-Ch PCA9685** (`62.5 × 25.4 mm`) or **Maestro 12** | 1 | Tier 2 Right bay: `55.88 × 19.05 mm` (`4 × M2.5`) standoffs + secondary `29.2 × 22.8 mm` (`M2`) Maestro bosses |
 | **Power Buck** | **LM2596 DC-DC Buck Converter** (`43.2 × 21.0 mm`) | 1 | Tier 1 Front bay (`X = +36.5 mm`): `2 × M3` diagonal standoffs (`15.0 × 31.0 mm`), tuned to **`5.20 V`** |
-| **Battery** | **2×18650 Battery Holder** (`76.5 × 40.8 × 18.2 mm`) + Cells | 1 | Ventral belly pod (`Z = -14.40 mm`): locator rim, Velcro strap slots + countersunk `M3` holes (`71.4 mm` & `40.0 mm` pitch) |
-| **Power Switch** | **KCD11 Mini Rocker Switch** (`15 × 10.5 mm` bezel) | 1 | Snap-fits into rear `-X` wall `13.8 × 9.2 mm` panel cutout + `10 A` inline fuse |
-| **Brownout Filter** | `1000 µF 16V` Cap + `1N5819` Schottky + `470 µF 10V` Cap | 1 set | Isolates ESP32 `VIN` from peak servo current transients on single-buck builds |
+| **Battery** | **2×18650 Battery Holder** (`76.5 × 40.8 × 18.2 mm`) + Cells | 1 | Bottom-removable via `09_Ventral_Battery_SkidDoor` (`2 × M3` captive-nut bolts; `15-sec` cell swaps!) |
+| **Power Switch** | **KCD11 Mini Rocker Switch** (`15 × 10.5 mm` bezel) | 1 | Snap-fits into rear `-X` wall `13.8 × 9.2 mm` panel cutout + `10 A` mini inline fuse (Left Tier-1 slot) |
+| **Brownout Filter** | `1000 µF 16V` Cap + `1N5819` Schottky + `470 µF 10V` Cap | 1 set | Zip-ties directly into molded Right & Left Tier-1 cradles inside `01_MainHub_Exoskeleton` |
+| **Foot Tire Grip** | **Nitrile O-Rings (`ID 12 mm × CS 2.5 mm`, `70A`)** | 4 (+spares) | Snaps into equatorial grooves on the 4 `Ø16.4 mm` PLA ball feet (`μ ≈ 0.90` non-slip floor bite) |
+| **Knee Assist (Opt)**| **Nitrile O-Rings (`ID 22 mm × CS 2.0 mm`, `70A`)** | 4 (+spares) | Loops across V4 molded PLA posts on `ShoulderYoke` & `RaptorTibia` (non-linkage side) |
 | **Optional IMU** | **MPU6050 (`GY-521`)** (`21.2 × 16.4 mm`) | 0 or 1 | Tier 1 CoG mount (`X = +10.0, Y = 0.0 mm`) on `2 × M2.5` standoffs (`15.24 mm` pitch); chassis works identically with or without IMU |
 
 ---
@@ -41,19 +43,24 @@
 
 ---
 
-## 4. V3 3D Print Manifest (`cad/exports/stl/`)
+## 4. V4 PLA Print-Ready Manifest (`cad/exports/stl_pla_print_ready/`)
 
-| STL Filename | Print Qty | Solid Volume (per part) | Recommended Orientation & Supports |
+See [`docs/pla_printing_and_preassembly_checklist.md`](pla_printing_and_preassembly_checklist.md) for full PLA slicer settings (`4–5` walls, `215 °C` nozzle, bed orientations).
+
+| STL Filename (`stl_pla_print_ready/`) | Print Qty | Solid Volume | Orientation & Supports |
 | :--- | :---: | :---: | :--- |
-| `01_MainHub_Exoskeleton_x1.stl` | **1** | `114.55 cm³` | Upright on ventral belly keel; tree supports touching buildplate under outrigger pods |
-| `02_TopCanopy_RPi3Ready_x1.stl` | **1** | `55.18 cm³` | Upside-down on dorsal flat deck or upright with minimal buildplate supports |
+| `00_PLA_FitTest_Coupon_x1.stl` | **1** | `9.25 cm³` | **Print FIRST (`18 min`, zero supports)** — verifies all 5 servo/nut/pin fits! |
+| `01_MainHub_Exoskeleton_x1.stl` | **1** | `102.30 cm³` | Pre-flipped on flat split rim; Tree supports touching buildplate |
+| `02_TopCanopy_RPi3Ready_x1.stl` | **1** | `55.17 cm³` | Pre-flipped on flat dorsal deck (`-30%` less support); Tree buildplate |
 | `03_FrontVisor_Nose_x1.stl` | **1** | `4.30 cm³` | Flat on rear mating face (**zero supports**) |
-| `04_ESP32_Retainer_Clip_x1.stl` | **1** | `0.22 cm³` | Flat on side/top (**zero supports**, 2-minute print) |
-| `05A_Hip_ShoulderYoke_TypeA_FL_RR_x2.stl` | **2** | `16.47 cm³` | Used on **Front-Left (`FL`)** & **Rear-Right (`RR`)** legs; minimal buildplate supports |
-| `05B_Hip_ShoulderYoke_TypeB_FR_RL_x2.stl` | **2** | `16.47 cm³` | Bilateral mirror for **Front-Right (`FR`)** & **Rear-Left (`RL`)** legs |
-| `06_MG996R_Circular_Horn_OptionalPrint_x4.stl` | *4 (opt)* | `1.50 cm³` | Optional press-fit circular horn (`KameMg` asset) if not using stock/aluminum `25T` round horns |
-| `07_Parallel_TieRod_Dogbone_x4.stl` | **4** | `0.60 cm³` | Flat `3.2 mm` face on bed (**zero supports**, `100%` concentric walls) |
-| `08A_Raptor_Tibia_BallFoot_TypeA_FL_RR_x2.stl` | **2** | `8.35 cm³` | Used on **`FL` & `RR`**; print flat on inboard side (`R = 8.2 mm` 3D sphere foot) |
-| `08B_Raptor_Tibia_BallFoot_TypeB_FR_RL_x2.stl` | **2** | `8.35 cm³` | Bilateral mirror for **`FR` & `RL`**; print flat on inboard side |
+| `04_ESP32_Retainer_Clip_x1.stl` | **1** | `0.30 cm³` | Flat on top spine (**zero supports**; keyed anti-rotation tab) |
+| `05A_Hip_ShoulderYoke_TypeA_FL_RR_x2.stl` | **2** | `16.66 cm³` | **`FL` & `RR`** (`45°` PLA throat gussets + O-ring post); Tree buildplate |
+| `05B_Hip_ShoulderYoke_TypeB_FR_RL_x2.stl` | **2** | `16.66 cm³` | **`FR` & `RL`** mirrored (`45°` PLA throat gussets + O-ring post); Tree buildplate |
+| `06_MG996R_Circular_Horn_OptionalPrint_x4.stl` | *4 (opt)* | `1.50 cm³` | Optional press-fit round horn (**zero supports**) |
+| `07_Parallel_TieRod_Dogbone_x4.stl` | **4** | `0.60 cm³` | Pre-laid flat on XY (**zero supports**, `5` walls = solid PLA) |
+| `08A_Raptor_Tibia_BallFoot_TypeA_FL_RR_x2.stl` | **2** | `8.29 cm³` | **`FL` & `RR`** pre-laid flat on XY (`4×` stronger PLA + foot O-ring groove) |
+| `08B_Raptor_Tibia_BallFoot_TypeB_FR_RL_x2.stl` | **2** | `8.29 cm³` | **`FR` & `RL`** pre-laid flat on XY (`4×` stronger PLA + foot O-ring groove) |
+| `09_Ventral_Battery_SkidDoor_x1.stl` | **1** | `12.14 cm³` | Flat on bed (**zero supports**; bottom-removable battery cartridge door) |
+| `10_Leg_ZeroCalibration_Jig_x1.stl` | **1** | `35.55 cm³` | Flat on bed (**zero supports**; `36.70 mm` belly stand + `0°` foot target cup) |
 
 - **Slicer Profile:** `PLA+` or `PETG`, `0.4 mm` nozzle, `0.20 mm` layers, `3–4` perimeters, `25%` Gyroid infill (`~166 g` total printed structure; **`~445 g` total Stage 1 robot mass**).
