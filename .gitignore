@@ -1,0 +1,15 @@
+# Python & Virtual Envs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# MuJoCo & OS Runtime Temp Files
+MUJOCO_LOG.TXT
+*.mcap
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion360",
+	"type": "script",
+	"author": "KOTTA-mini Project",
+	"description": {
+		"": "Generates the parametric 8-DOF KOTTA-mini quadruped (4x MG996R hips + 4x SG90 2:1 4-bar knees, compact truss hub, w/ or w/o IMU, Stage 2 RasPi 3 lid mounts, and reference electronics)."
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}
