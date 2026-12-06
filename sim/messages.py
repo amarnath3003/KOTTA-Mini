@@ -27,6 +27,7 @@ class TestbedConfig(messages.Snapshot):
 
     suspend_on_rack: bool = False
     add_rpi3_stage2: bool = False
+    use_oring_assist: bool = True
     floor_friction: float = 0.90
 
 

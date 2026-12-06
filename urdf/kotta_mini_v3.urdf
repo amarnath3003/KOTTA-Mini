@@ -3,7 +3,7 @@
      KOTTA-mini V3 (3.0.0-kinematic-master) — Real-World Accurate URDF
      ===========================================================================
      Coordinate Frame : +X Forward (Nose), +Y Left, +Z Up (Right-Hand Rule)
-     Total Robot Mass : 633.5 g (0.6335 kg) — Full Stage 1 Hardware
+     Total Robot Mass : 639.4 g (0.6394 kg) — Full Stage 1 Hardware
                         (PLA+ Exoskeleton + 4x MG996R + 4x SG90 + 2x18650 Pack
                          + ESP32 + PCA9685 + LM2596 + MPU6050 + KCD11 + Screws)
      Neutral Foot Z   : -0.05420 m (36.7 mm belly clearance below -0.0175 m keel)
@@ -49,9 +49,9 @@
   <!-- ==================== CHASSIS / MAIN HUB ==================== -->
   <link name="base_link">
     <inertial>
-      <origin xyz="-0.000989 -0.000297 0.007910" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.497852"/>
-      <inertia ixx="6.28611942e-04" ixy="-6.34238624e-06" ixz="6.55541997e-06" iyy="6.96636404e-04" iyz="1.86211357e-06" izz="1.15090842e-03"/>
+      <origin xyz="-0.000808 -0.000290 0.007960" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.503391"/>
+      <inertia ixx="6.28330443e-04" ixy="-6.36931244e-06" ixz="5.95460317e-06" iyy="6.98276458e-04" iyz="1.82949535e-06" izz="1.15092269e-03"/>
     </inertial>
     <visual name="main_hub_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -71,6 +71,11 @@
     <visual name="esp32_clip_visual">
       <origin xyz="-0.002200 0.014200 0.021550" rpy="0 0 0"/>
       <geometry><mesh filename="meshes/04_esp32_clip.stl" scale="1 1 1"/></geometry>
+      <material name="visor_amber"/>
+    </visual>
+    <visual name="ventral_skid_door_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/09_ventral_skid_door.stl" scale="1 1 1"/></geometry>
       <material name="visor_amber"/>
     </visual>
     <visual name="mg996r_fl_visual">
@@ -153,9 +158,9 @@
 
   <link name="hip_yoke_fl">
     <inertial>
-      <origin xyz="0.027665 -0.001006 0.004614" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.024663"/>
-      <inertia ixx="5.53056201e-06" ixy="1.71966540e-07" ixz="-1.57531338e-06" iyy="1.07516714e-05" iyz="1.00137966e-07" izz="6.43098596e-06"/>
+      <origin xyz="0.027679 -0.001024 0.004593" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.024776"/>
+      <inertia ixx="5.58156380e-06" ixy="1.79923234e-07" ixz="-1.56233766e-06" iyy="1.08107979e-05" iyz="9.22047392e-08" izz="6.45087456e-06"/>
     </inertial>
     <visual name="yoke_fl_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -235,9 +240,9 @@
 
   <link name="tibia_fl">
     <inertial>
-      <origin xyz="0.017629 0.001170 -0.014285" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.007157"/>
-      <inertia ixx="6.40608305e-06" ixy="1.47024970e-07" ixz="3.52784092e-06" iyy="8.51874799e-06" iyz="-2.94097235e-07" izz="2.32061843e-06"/>
+      <origin xyz="0.017406 0.001135 -0.013871" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.007134"/>
+      <inertia ixx="6.30113011e-06" ixy="1.44488754e-07" ixz="3.47180065e-06" iyy="8.38180427e-06" iyz="-2.89557619e-07" izz="2.28893830e-06"/>
     </inertial>
     <visual name="tibia_fl_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -278,9 +283,9 @@
 
   <link name="hip_yoke_fr">
     <inertial>
-      <origin xyz="0.027665 0.001007 0.004614" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.024663"/>
-      <inertia ixx="5.53052783e-06" ixy="-1.72230286e-07" ixz="-1.57531338e-06" iyy="1.07516714e-05" iyz="-1.00331283e-07" izz="6.43095178e-06"/>
+      <origin xyz="0.027679 0.001025 0.004593" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.024776"/>
+      <inertia ixx="5.58152905e-06" ixy="-1.80186780e-07" ixz="-1.56233763e-06" iyy="1.08107980e-05" iyz="-9.23983828e-08" izz="6.45083982e-06"/>
     </inertial>
     <visual name="yoke_fr_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -360,9 +365,9 @@
 
   <link name="tibia_fr">
     <inertial>
-      <origin xyz="0.017629 -0.001159 -0.014285" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.007157"/>
-      <inertia ixx="6.40625785e-06" ixy="-1.46848643e-07" ixz="3.52784092e-06" iyy="8.51874799e-06" iyz="2.94092965e-07" izz="2.32079323e-06"/>
+      <origin xyz="0.017406 -0.001124 -0.013871" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.007134"/>
+      <inertia ixx="6.30129964e-06" ixy="-1.44329136e-07" ixz="3.47180065e-06" iyy="8.38180427e-06" iyz="2.89584343e-07" izz="2.28910783e-06"/>
     </inertial>
     <visual name="tibia_fr_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -403,9 +408,9 @@
 
   <link name="hip_yoke_rl">
     <inertial>
-      <origin xyz="0.027665 0.001007 0.004614" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.024663"/>
-      <inertia ixx="5.53052783e-06" ixy="-1.72230286e-07" ixz="-1.57531338e-06" iyy="1.07516714e-05" iyz="-1.00331283e-07" izz="6.43095178e-06"/>
+      <origin xyz="0.027679 0.001025 0.004593" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.024776"/>
+      <inertia ixx="5.58152905e-06" ixy="-1.80186780e-07" ixz="-1.56233763e-06" iyy="1.08107980e-05" iyz="-9.23983828e-08" izz="6.45083982e-06"/>
     </inertial>
     <visual name="yoke_rl_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -485,9 +490,9 @@
 
   <link name="tibia_rl">
     <inertial>
-      <origin xyz="0.017629 -0.001159 -0.014285" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.007157"/>
-      <inertia ixx="6.40625785e-06" ixy="-1.46848643e-07" ixz="3.52784092e-06" iyy="8.51874799e-06" iyz="2.94092965e-07" izz="2.32079323e-06"/>
+      <origin xyz="0.017406 -0.001124 -0.013871" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.007134"/>
+      <inertia ixx="6.30129964e-06" ixy="-1.44329136e-07" ixz="3.47180065e-06" iyy="8.38180427e-06" iyz="2.89584343e-07" izz="2.28910783e-06"/>
     </inertial>
     <visual name="tibia_rl_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -528,9 +533,9 @@
 
   <link name="hip_yoke_rr">
     <inertial>
-      <origin xyz="0.027665 -0.001006 0.004614" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.024663"/>
-      <inertia ixx="5.53056201e-06" ixy="1.71966540e-07" ixz="-1.57531338e-06" iyy="1.07516714e-05" iyz="1.00137966e-07" izz="6.43098596e-06"/>
+      <origin xyz="0.027679 -0.001024 0.004593" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.024776"/>
+      <inertia ixx="5.58156380e-06" ixy="1.79923234e-07" ixz="-1.56233766e-06" iyy="1.08107979e-05" iyz="9.22047392e-08" izz="6.45087456e-06"/>
     </inertial>
     <visual name="yoke_rr_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -610,9 +615,9 @@
 
   <link name="tibia_rr">
     <inertial>
-      <origin xyz="0.017629 0.001170 -0.014285" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.007157"/>
-      <inertia ixx="6.40608305e-06" ixy="1.47024970e-07" ixz="3.52784092e-06" iyy="8.51874799e-06" iyz="-2.94097235e-07" izz="2.32061843e-06"/>
+      <origin xyz="0.017406 0.001135 -0.013871" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.007134"/>
+      <inertia ixx="6.30113011e-06" ixy="1.44488754e-07" ixz="3.47180065e-06" iyy="8.38180427e-06" iyz="-2.89557619e-07" izz="2.28893830e-06"/>
     </inertial>
     <visual name="tibia_rr_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>

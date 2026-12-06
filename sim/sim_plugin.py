@@ -64,6 +64,7 @@ class SimPlugin(plugin.SimPlugin):
     # Testbed structural toggles
     suspend_on_rack: bool = False
     add_rpi3_stage2: bool = False
+    use_oring_assist: bool = True
     floor_friction: float = 0.90
 
     # Internal runtime state
@@ -72,6 +73,7 @@ class SimPlugin(plugin.SimPlugin):
     last_pwm_time: float = -1.0
     reset_requested: bool = False
     cmd_target: np.ndarray | None = None
+    smooth_target: np.ndarray | None = None
     slew_ctrl: np.ndarray | None = None
 
     def build_spec(self) -> mujoco.MjSpec:
@@ -247,6 +249,33 @@ class SimPlugin(plugin.SimPlugin):
                 rgba=[0, 1, 0, 0],
             )
 
+            # Optional V4 Passive Nitrile O-Ring Gravity-Assist Tendon (ID 22mm x CS 2.0mm)
+            # Stretched across the molded V4 PLA posts on the non-linkage side (-Y on Type A, +Y on Type B)
+            out_y = -side_sign
+            scene.body(f"hip_yoke_{leg}").add_site(
+                name=f"yoke_oring_post_{leg}",
+                pos=[0.04250, out_y * 0.01080, -0.01050],
+                size=[0.0022],
+                rgba=[0.95, 0.50, 0.12, 0.95 if self.use_oring_assist else 0.0],
+            )
+            tib_body.add_site(
+                name=f"tibia_oring_post_{leg}",
+                pos=[0.01500, out_y * 0.00520, -0.01000],
+                size=[0.0022],
+                rgba=[0.95, 0.50, 0.12, 0.95 if self.use_oring_assist else 0.0],
+            )
+            if self.use_oring_assist:
+                td = scene.add_tendon(
+                    name=f"oring_assist_{leg}",
+                    stiffness=120.0,
+                    damping=0.25,
+                    springlength=[0.0, 0.0220],
+                    width=0.0018,
+                    rgba=[0.96, 0.46, 0.10, 0.92],
+                )
+                td.wrap_site(f"yoke_oring_post_{leg}")
+                td.wrap_site(f"tibia_oring_post_{leg}")
+
         # Add actuators in exact PCA9685 channel order: Ch 0..3 = Hips, Ch 4..7 = SG90 Knees
         for leg in LEGS:
             hip_act = scene.add_actuator(
@@ -278,6 +307,7 @@ class SimPlugin(plugin.SimPlugin):
         self.gait_phase = 0.0
         self.last_pwm_time = -1.0
         self.cmd_target = np.zeros(8, dtype=np.float64)
+        self.smooth_target = np.zeros(8, dtype=np.float64)
         self.slew_ctrl = np.zeros(8, dtype=np.float64)
 
     @messages.handler
@@ -318,6 +348,7 @@ class SimPlugin(plugin.SimPlugin):
     def on_testbed_config(self, snapshot: user_messages.TestbedConfig) -> None:
         self.suspend_on_rack = snapshot.suspend_on_rack
         self.add_rpi3_stage2 = snapshot.add_rpi3_stage2
+        self.use_oring_assist = snapshot.use_oring_assist
         self.floor_friction = snapshot.floor_friction
         self.reset_requested = True
         self.handle.reload()
@@ -343,7 +374,7 @@ class SimPlugin(plugin.SimPlugin):
         model, data = event.model, event.data
         if model.nu < 8:
             return
-        if self.cmd_target is None or self.slew_ctrl is None or data.time < self.last_pwm_time:
+        if self.cmd_target is None or self.smooth_target is None or self.slew_ctrl is None or data.time < self.last_pwm_time:
             self._reset_controller_buffers()
 
         dt = float(model.opt.timestep)
@@ -370,9 +401,11 @@ class SimPlugin(plugin.SimPlugin):
             self.cmd_target[0:4] = hips_rad
             self.cmd_target[4:8] = knees_rad
 
-        # Enforce real datasheet servo angular speed limits (MG996R & SG90 @ 5.20V)
+        # Realistic internal servo control-loop smoothing (tau = 10ms) + datasheet angular slew limit
+        alpha = min(1.0, dt / 0.010)
+        self.smooth_target = self.smooth_target + alpha * (self.cmd_target - self.smooth_target)
         max_step = np.array([MG996R_MAX_VEL] * 4 + [SG90_MAX_VEL] * 4) * dt
-        delta = np.clip(self.cmd_target - self.slew_ctrl, -max_step, max_step)
+        delta = np.clip(self.smooth_target - self.slew_ctrl, -max_step, max_step)
         self.slew_ctrl = self.slew_ctrl + delta
         data.ctrl[0:8] = self.slew_ctrl
 

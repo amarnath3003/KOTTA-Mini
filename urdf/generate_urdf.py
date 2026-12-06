@@ -122,6 +122,7 @@ def generate():
     m_canopy = export_local_stl("02_TopCanopy_RPi3Ready_x1.stl", "02_top_canopy.stl", (0.0, 0.0, 0.0))
     m_visor = export_local_stl("03_FrontVisor_Nose_x1.stl", "03_front_visor.stl", (0.0, 0.0, 0.0))
     m_clip = export_local_stl("04_ESP32_Retainer_Clip_x1.stl", "04_esp32_clip.stl", (0.0, 0.0, 0.0))
+    m_skiddoor = export_local_stl("09_Ventral_Battery_SkidDoor_x1.stl", "09_ventral_skid_door.stl", (0.0, 0.0, 0.0))
     m_yoke_a = export_local_stl("05A_Hip_ShoulderYoke_TypeA_FL_RR_x2.stl", "05a_hip_yoke_type_a.stl", (0.0, 0.0, 0.0))
     m_yoke_b = export_local_stl("05B_Hip_ShoulderYoke_TypeB_FR_RL_x2.stl", "05b_hip_yoke_type_b.stl", (0.0, 0.0, 0.0))
     m_horn = export_local_stl("06_MG996R_Circular_Horn_OptionalPrint_x4.stl", "06_mg996r_horn.stl", (0.0, 0.0, 0.0))
@@ -140,12 +141,16 @@ def generate():
     can_m, can_c, can_I = signed_mesh_mass_props(m_canopy, rho_pla_printed)
     vis_m, vis_c, vis_I = signed_mesh_mass_props(m_visor, rho_pla_printed)
     clp_m, clp_c, clp_I = signed_mesh_mass_props(m_clip, rho_pla_solid)
+    skd_m, skd_c, skd_I = signed_mesh_mass_props(m_skiddoor, rho_pla_printed)
 
     base_items = [
         (hub_m, hub_c + np.array([0.0, 0.0, 0.0]), hub_I),
         (can_m, can_c + np.array([0.0, 0.0, 0.02350]), can_I),
         (vis_m, vis_c + np.array([0.06805, 0.0, 0.01150]), vis_I),
         (clp_m, clp_c + np.array([-0.00220, 0.01420, 0.02155]), clp_I),
+        (skd_m, skd_c + np.array([0.0, 0.0, 0.0]), skd_I),
+        # Dedicated Tier-1 Brownout Filter (1000uF + 470uF + 1N5819 + 10A Mini Fuse = 5.5 g)
+        (0.0055, np.array([0.0160, 0.0, 0.0145]), box_inertia(0.0055, 0.0170, 0.0380, 0.0100)),
     ]
 
     # 4x MG996R Hip Servos (55.0 g each, casing 40.7 x 19.7 x 37.5 mm centered at (±34.0, ±42.5, +9.5) mm)
@@ -339,6 +344,11 @@ def generate():
     a('    <visual name="esp32_clip_visual">')
     a('      <origin xyz="-0.002200 0.014200 0.021550" rpy="0 0 0"/>')
     a('      <geometry><mesh filename="meshes/04_esp32_clip.stl" scale="1 1 1"/></geometry>')
+    a('      <material name="visor_amber"/>')
+    a("    </visual>")
+    a('    <visual name="ventral_skid_door_visual">')
+    a('      <origin xyz="0 0 0" rpy="0 0 0"/>')
+    a('      <geometry><mesh filename="meshes/09_ventral_skid_door.stl" scale="1 1 1"/></geometry>')
     a('      <material name="visor_amber"/>')
     a("    </visual>")
 

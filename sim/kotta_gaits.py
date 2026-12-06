@@ -118,13 +118,13 @@ def compute_servo_targets(
             if p < 0.52:
                 # Stance scull stroke using inside/outside radial motion!
                 u = p / 0.52
-                scull = (2.0 * u - 1.0) * 18.0  # -18 deg -> +18 deg radial sweep
+                scull = (2.0 * u - 1.0) * 14.5  # -14.5 deg -> +14.5 deg smooth radial sweep
                 knees_deg[i] = stance_trim_deg + (scull if pull_in_leg else -scull)
             else:
                 # Swing return with high clearance
                 u = (p - 0.52) / 0.48
                 lift = math.sin(math.pi * u) ** 2
-                ret = math.cos(math.pi * u) * 18.0
+                ret = math.cos(math.pi * u) * 14.5
                 knees_deg[i] = stance_trim_deg + (ret if pull_in_leg else -ret) - lift_deg * lift
 
     elif mode_idx == 3:
@@ -144,9 +144,9 @@ def compute_servo_targets(
         sub = (gait_phase * 0.25) % 1.0
         s = math.sin(2.0 * math.pi * gait_phase)
         if sub < 0.5:
-            # All 4 legs together: watch feet flare wide as body lowers vs pull narrow as body rises!
+            # All 4 legs together: gentle radial/vertical squat keeping lateral scrub below SG90 stall
             for i in range(4):
-                knees_deg[i] = stance_trim_deg + 28.0 * s
+                knees_deg[i] = stance_trim_deg + 18.0 * s
         else:
             # Diagonal alternating pure vertical/radial knee flare
             for i in range(4):

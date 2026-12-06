@@ -49,6 +49,7 @@ class ViewerPlugin(plugin.ViewerPlugin):
 
     suspend_on_rack: bool = False
     add_rpi3_stage2: bool = False
+    use_oring_assist: bool = True
     floor_friction: float = 0.90
     show_foot_trails: bool = True
 
@@ -91,6 +92,7 @@ class ViewerPlugin(plugin.ViewerPlugin):
             user_messages.TestbedConfig(
                 suspend_on_rack=self.suspend_on_rack,
                 add_rpi3_stage2=self.add_rpi3_stage2,
+                use_oring_assist=self.use_oring_assist,
                 floor_friction=self.floor_friction,
             )
         )
@@ -267,7 +269,20 @@ class ViewerPlugin(plugin.ViewerPlugin):
         )
         imgui.SameLine()
         c2, self.add_rpi3_stage2 = imgui.Checkbox("+Stage 2 RasPi 3 (+55g)", self.add_rpi3_stage2)
-        if c1 or c2:
+        c3, self.use_oring_assist = imgui.Checkbox("O-Ring Knee Assist (ID 22mm)", self.use_oring_assist)
+        imgui.SetItemTooltip(
+            "Attaches 4 physical ID 22x2mm nitrile O-ring tendons\n"
+            "across the V4 molded PLA posts to offload stance gravity."
+        )
+        imgui.SameLine()
+        if imgui.Button("O-Ring Tire (0.90)"):
+            self.floor_friction = 0.90
+            tb_changed = True
+        imgui.SameLine()
+        if imgui.Button("Bare PLA (0.30)"):
+            self.floor_friction = 0.30
+            tb_changed = True
+        if c1 or c2 or c3:
             tb_changed = True
 
         imgui.Separator()
