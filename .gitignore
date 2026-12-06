@@ -13,3 +13,17 @@ MUJOCO_LOG.TXT
 Thumbs.db
 *.tmp
 *.bak
+
+# RL Training Checkpoints & Logs (heavy binary artifacts)
+rl/checkpoints/
+*.pt
+*.pth
+*.onnx
+runs/
+tb_logs/
+events.out.tfevents.*
+
+# PlatformIO / IDE Build Artifacts
+.pio/
+.vscode/
+.idea/
