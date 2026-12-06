@@ -52,6 +52,7 @@ ORIENTATIONS = {
     "08B_Raptor_Tibia_BallFoot_TypeB_FR_RL_x2.stl": rx(90.0),
     "09_Ventral_Battery_SkidDoor_x1.stl": np.eye(4),
     "10_Leg_ZeroCalibration_Jig_x1.stl": np.eye(4),
+    "11_Hip_Top_Retainer_Washer_x4.stl": np.eye(4),
 }
 
 

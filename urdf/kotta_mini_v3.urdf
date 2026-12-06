@@ -3,7 +3,7 @@
      KOTTA-mini V3 (3.0.0-kinematic-master) — Real-World Accurate URDF
      ===========================================================================
      Coordinate Frame : +X Forward (Nose), +Y Left, +Z Up (Right-Hand Rule)
-     Total Robot Mass : 639.4 g (0.6394 kg) — Full Stage 1 Hardware
+     Total Robot Mass : 639.7 g (0.6397 kg) — Full Stage 1 Hardware
                         (PLA+ Exoskeleton + 4x MG996R + 4x SG90 + 2x18650 Pack
                          + ESP32 + PCA9685 + LM2596 + MPU6050 + KCD11 + Screws)
      Neutral Foot Z   : -0.05420 m (36.7 mm belly clearance below -0.0175 m keel)
@@ -49,9 +49,9 @@
   <!-- ==================== CHASSIS / MAIN HUB ==================== -->
   <link name="base_link">
     <inertial>
-      <origin xyz="-0.000808 -0.000290 0.007960" rpy="0.000000 0.000000 0.000000"/>
-      <mass value="0.503391"/>
-      <inertia ixx="6.28330443e-04" ixy="-6.36931244e-06" ixz="5.95460317e-06" iyy="6.98276458e-04" iyz="1.82949535e-06" izz="1.15092269e-03"/>
+      <origin xyz="-0.000782 -0.000290 0.007976" rpy="0.000000 0.000000 0.000000"/>
+      <mass value="0.503681"/>
+      <inertia ixx="6.29072073e-04" ixy="-6.37308704e-06" ixz="5.59814484e-06" iyy="6.99081236e-04" iyz="1.82719859e-06" izz="1.15203440e-03"/>
     </inertial>
     <visual name="main_hub_visual">
       <origin xyz="0 0 0" rpy="0 0 0"/>
