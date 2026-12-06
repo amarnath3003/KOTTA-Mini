@@ -273,6 +273,7 @@ KOTTA-Mini/
 │   ├── VISUAL_ASSEMBLY_GUIDE.md          # Illustrated step-by-step mechanical build guide
 │   ├── assembly_and_calibration.md       # Electronics install, 5.20 V setup & 90° horn zeroing
 │   ├── bom_and_fasteners.md              # Full hardware BOM + M3/M2.5/M2 screw map
+│   ├── future_enhancements.md            # Next-gen AI (World Models, VLA), fast reflex & V4.1 checklist
 │   ├── kinematics_and_4bar.md            # Closed-form 2.01:1 4-bar IK & SG90 torque proof
 │   ├── pla_printing_and_preassembly_checklist.md
 │   ├── wiring_and_power.md               # Single-buck brownout filter schematic & ESP32 pinouts
@@ -294,7 +295,7 @@ KOTTA-Mini/
 - [x] **Phase 1 — Parametric CAD & Printable V4 Hardware:** 40-joint Fusion 360 assembly, `0.00 mm³` interference, 14 bed-oriented PLA STLs, O-ring hooks, ventral battery door, and full visual build docs.
 - [x] **Phase 2 — ESP32 Firmware & MuJoCo 4.1 Digital Twin:** `1500 µs` safe zero-calibration boot, Wi-Fi NVS trim UI (`192.168.4.1`), 50 Hz gaits, real-world `633.6 g` URDF, and live MuJoCo Studio testbed.
 - [x] **Phase 3 — Unified Multi-Center Residual PPO → ESP32:** Converged 4-center Residual PPO distilled & joint-PPO fused into one `~450 µs` ESP32 `PROGMEM` policy (`kotta_rl_policy.h`), Drone Mode-2 Dual-Joystick phone Web UI (`192.168.4.1`), and live MuJoCo Studio 3D Perturbation & Spring Lab.
-- [ ] **Phase 4 — Stage 2 Edge Vision & AI Autonomy:** Raspberry Pi 3 Model B on dorsal canopy standoffs + front nose camera + Gemini Robotics-ER high-level task planning over `115200 bps` UART.
+- [ ] **Phase 4 — High-Speed Reflexes, World Models, VLA & V4.1 Hardware:** Sub-10ms spinal reflex arc & dynamic sprint gaits, `DreamerV3`/`TD-MPC2` online World Models, Stage 2 RasPi 3 + Gemini Robotics-ER / Action-Chunking VLA, `mujoco.sysid`, and Stage 1.5/V4.1 upgrades — see full checklist in [**`docs/future_enhancements.md`**](docs/future_enhancements.md).
 
 ---
 
