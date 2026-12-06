@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ '07_Parallel_TieRod_Dogbone_x4.step',
-/* time_stamp */ '2026-12-05T05:22:11+05:30',
+/* time_stamp */ '2026-12-07T02:50:33+05:30',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -521,7 +521,7 @@ SOLID_ANGLE_UNIT()
 #469=PRODUCT_DEFINITION_SHAPE('',$,#472);
 #470=SHAPE_REPRESENTATION('',(#288),#462);
 #471=PRODUCT_DEFINITION_CONTEXT('part definition',#476,'design');
-#472=PRODUCT_DEFINITION('2026-12-05-05-22-11-399',
+#472=PRODUCT_DEFINITION('2026-12-07-02-50-33-381',
 '07_Parallel_TieRod_Dogbone',#473,#471);
 #473=PRODUCT_DEFINITION_FORMATION('',$,#478);
 #474=PRODUCT_RELATED_PRODUCT_CATEGORY('07_Parallel_TieRod_Dogbone',
@@ -531,7 +531,7 @@ SOLID_ANGLE_UNIT()
 #476=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #477=PRODUCT_CONTEXT('part definition',#476,'mechanical');
-#478=PRODUCT('2026-12-05-05-22-11-399','07_Parallel_TieRod_Dogbone',$,(#477));
+#478=PRODUCT('2026-12-07-02-50-33-381','07_Parallel_TieRod_Dogbone',$,(#477));
 #479=PRESENTATION_STYLE_ASSIGNMENT((#481));
 #480=PRESENTATION_STYLE_ASSIGNMENT((#482));
 #481=SURFACE_STYLE_USAGE(.BOTH.,#483);

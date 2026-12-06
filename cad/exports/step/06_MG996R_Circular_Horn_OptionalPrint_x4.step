@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ '06_MG996R_Circular_Horn_OptionalPrint_x4.step',
-/* time_stamp */ '2026-12-05T05:22:11+05:30',
+/* time_stamp */ '2026-12-07T02:50:32+05:30',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -524,7 +524,7 @@ SOLID_ANGLE_UNIT()
 #472=PRODUCT_DEFINITION_SHAPE('',$,#475);
 #473=SHAPE_REPRESENTATION('',(#273),#465);
 #474=PRODUCT_DEFINITION_CONTEXT('part definition',#479,'design');
-#475=PRODUCT_DEFINITION('2026-12-05-05-22-11-137',
+#475=PRODUCT_DEFINITION('2026-12-07-02-50-32-483',
 '06_MG996R_Circular_Horn',#476,#474);
 #476=PRODUCT_DEFINITION_FORMATION('',$,#481);
 #477=PRODUCT_RELATED_PRODUCT_CATEGORY('06_MG996R_Circular_Horn',
@@ -534,7 +534,7 @@ SOLID_ANGLE_UNIT()
 #479=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #480=PRODUCT_CONTEXT('part definition',#479,'mechanical');
-#481=PRODUCT('2026-12-05-05-22-11-137','06_MG996R_Circular_Horn',$,(#480));
+#481=PRODUCT('2026-12-07-02-50-32-483','06_MG996R_Circular_Horn',$,(#480));
 #482=PRESENTATION_STYLE_ASSIGNMENT((#484));
 #483=PRESENTATION_STYLE_ASSIGNMENT((#485));
 #484=SURFACE_STYLE_USAGE(.BOTH.,#486);
