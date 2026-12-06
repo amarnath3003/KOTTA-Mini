@@ -1,48 +1,39 @@
-# KOTTA-mini V4 — Residual PPO Reinforcement Learning & ESP32 Deployment (`rl/`)
+# KOTTA-mini V4 — Multi-Center Residual PPO & ESP32 Sim-to-Real Stack (`rl/`)
 
-> **Status:** Active Development — Continuous 4-Skill Drone-Joystick Gait Prior, 32-Thread Batched Closed-Loop 4-Bar MuJoCo Environment, Multi-Center Specialist PPO Trainer, DAgger Policy Fusion, and ESP32 `PROGMEM` C++ Exporter.
+End-to-end **50 Hz Residual Proximal Policy Optimization (PPO)** pipeline engineered around KOTTA-mini V4's closed-loop `2.01:1` 4-bar linkages (`mjEQ_CONNECT`), physical Nitrile O-ring gravity-assist tendons (`ID 22 × 2 mm`), datasheet `MG996R`/`SG90` slew/torque limits, optional `MPU6050` 6-axis IMU, Drone Mode-2 Dual-Joystick inputs, and `240 MHz` ESP32 `PROGMEM` deployment.
 
-## Architecture Overview
+---
 
-Rather than learning locomotion from scratch on hobby servos, **KOTTA-mini RL** uses **Asymmetric Residual PPO** on top of the verified continuous V4 base gait prior:
+## 1. Architecture Overview
 
-$$q_{\text{cmd}} = \operatorname{clip}\!\Big(q_{\text{base}}(\phi, v_x, v_y, \omega_z, h, \text{skill}) + \alpha \cdot a_{\text{RL}}(o_t),\; q_{\min},\; q_{\max}\Big)$$
+1. **Continuous 4-Skill Omnidirectional Base Gait Prior ([`gait_prior.py`](gait_prior.py)):**
+   - Smoothly blends Drone Mode-2 Dual-Joystick inputs `(vx, vy, wz, height) ∈ [-1, +1]^4` across:
+     - `0 = SKILL_OMNI_TROT`: Omnidirectional trot + lateral crab radial sculling + yaw spin + dynamic body height
+     - `1 = SKILL_STAND_SPRING`: Active suspension & push-recovery stand + 6-DOF joystick body pose
+     - `2 = SKILL_CRAWL`: 4-beat CoM-shifted high-stability crawl
+     - `3 = SKILL_DANCE`: 4-bar expressive choreography (Beat Groove -> Tripod FR Paw Salute -> Diagonal Shimmy -> Play-Bow & Tall Pop)
+2. **Orthogonal Walsh-Hadamard Residual Action Basis ([`env.py`](env.py)):**
+   - Actor `[50 -> 128 -> 128 -> 64 -> 8]` (`tanh`) outputs 4 hip yaw residuals (`±22°`) + 4 full-rank SG90 knee synergies (`Heave ±28°`, `Pitch ±15°`, `Roll ±15°`, `Diagonal ±16°`), unlocking instant 4-leg collective O-ring suspension compliance while retaining full individual leg control.
+   - Privileged Critic `[78 -> 256 -> 256 -> 128 -> 1]` (`ELU`) observes clean 3D linear velocities, foot clearances, joint velocities, external perturbation wrenches, and floor friction $\mu \in [0.32, 1.25]$.
+3. **4 Specialist Training Centers -> DAgger Distillation -> Joint Multi-Center PPO ([`train_specialists.py`](train_specialists.py), [`fuse_and_finetune.py`](fuse_and_finetune.py)):**
+   - **Center 1 (`walk_omni`):** Drone dual-joystick velocity/yaw tracking + bare PLA (`mu=0.32`) & Stage 2 RasPi 3 (`+55 g`) domain randomization.
+   - **Center 2 (`push_recovery`):** 8-direction dorsal-carapace tipping shoves (`6.5..11.2 N`) & sustained tether pulls (`2.8..5.4 N`).
+   - **Center 3 (`spring_compliance`):** Inertia-compensated foot-contact downward press balance ($\sum F_{\text{touch}} - m a_z$) tracking a `350 N/m` virtual suspension spring in synergy with the 4 physical Nitrile O-ring tendons.
+   - **Center 4 (`dance_agile`):** Expressive 4-bar dance & 4-beat crawl stabilization.
+   - **Unified Fusion:** Online multi-teacher DAgger distillation (`5.5×` disturbance importance weighting) + Privileged Critic warmup + Joint Multi-Center Residual PPO polish -> exported to [`../firmware/esp32_kotta_v4/src/kotta_rl_policy.h`](../firmware/esp32_kotta_v4/src/kotta_rl_policy.h) (`124.7 KB` Flash `PROGMEM`, `0 B` heap, `~450 µs` @ `240 MHz`) and [`../sim/kotta_rl_runtime.py`](../sim/kotta_rl_runtime.py).
 
-- **Deployable Actor (`50 → 128 → 128 → 64 → 8`, `tanh`):** `~31.8k` parameters (`~124 KB` Flash `PROGMEM`, `0 B` dynamic heap, **`< 0.5 ms` per 50 Hz tick on ESP32 @ 240 MHz**).
-- **Privileged Critic (`78 → 256 → 256 → 128 → 1`, `ELU`):** Sees ground-truth base velocity, foot clearances, joint states, external wrenches, and floor friction during training, then discarded at deployment.
-- **4 Specialist Training Centers → 1 Unified ESP32 Model:**
-  1. `walk_omni`: Drone Mode-2 dual-joystick `(vx, vy, wz, height)` omnidirectional tracking + friction/mass/IMU-dropout domain randomization.
-  2. `push_recovery`: 360° horizontal shoves, sustained pulls, and dorsal-carapace tipping torques.
-  3. `spring_compliance`: Active downward-press virtual suspension admittance cooperating with KOTTA-mini's 4 physical Nitrile O-ring tendons.
-  4. `dance_agile`: 4-bar expressive choreography (Groove Bounce, Tripod FR Paw Wave Salute, Diagonal Shimmy, Puppy Play-Bow) + 4-beat rough-ground crawl.
+---
 
-## Modules
+## 2. Quick Commands (`.venv`)
 
-| File | Purpose |
-| :--- | :--- |
-| [`gait_prior.py`](gait_prior.py) | Vectorized & scalar continuous 4-skill drone-joystick base gait generator |
-| [`env.py`](env.py) | Multi-threaded `mujoco.batch.Batch` closed-loop 4-bar + O-ring RL environment |
-| [`networks.py`](networks.py) | Asymmetric `ResidualActorCritic` (PyTorch) + bit-exact `NumpyResidualPolicy` |
-| [`ppo.py`](ppo.py) | CUDA-accelerated PPO trainer with cosine LR schedule & Welford obs normalization |
-| [`pilot_check.py`](pilot_check.py) | Fast small-sample pilot diagnostics for iterative reward tuning |
-| [`train_specialists.py`](train_specialists.py) | Full-scale training orchestrator for all 4 specialist centers |
-| [`fuse_and_finetune.py`](fuse_and_finetune.py) | Multi-teacher DAgger distillation + Critic warmup + Joint Unified PPO fine-tuning |
-| [`evaluate_suite.py`](evaluate_suite.py) | 1000 Hz MuJoCo parity benchmark suite (Omni, Bare PLA + RasPi 3, 8-angle Push, Spring, Dance, No-IMU) |
-| [`export_esp32.py`](export_esp32.py) | Exports unified policy to `firmware/esp32_kotta_v4/src/kotta_rl_policy.h` & Studio runtime |
+```powershell
+# 1. Train all 4 Specialist Centers (~15M closed-loop 4-bar physics steps)
+.\.venv\Scripts\python.exe rl\train_specialists.py --nsim 512
 
-## Quick Start
+# 2. Distill Specialists via DAgger + Joint Multi-Center PPO + Export ESP32 & Studio
+.\.venv\Scripts\python.exe rl\fuse_and_finetune.py --nsim 512 --dagger_rounds 12 --ppo_iters 90
 
-```bash
-# Install RL environment (Python 3.11 + MuJoCo 4.1+ + CUDA PyTorch)
-uv venv .venv --python 3.11
-uv pip install --python .venv/Scripts/python.exe "mujoco>=4.1.0" numpy scipy matplotlib tensorboard torch
-
-# 1. Run fast small-sample pilot diagnostic across all 4 centers
-.venv/Scripts/python.exe rl/pilot_check.py
-
-# 2. Train all 4 specialist policies
-.venv/Scripts/python.exe rl/train_specialists.py
-
-# 3. Distill + fine-tune unified ESP32 model & export C++ PROGMEM header
-.venv/Scripts/python.exe rl/fuse_and_finetune.py
+# 3. Verify PyTorch <-> Studio <-> Native MSVC C++17 (`cl.exe`) Closed-Loop Parity (< 1.1e-6 rad)
+.\.venv\Scripts\python.exe rl\verify_esp32_parity.py
+.\.venv\Scripts\python.exe rl\test_esp32_cpp_compile.py
 ```

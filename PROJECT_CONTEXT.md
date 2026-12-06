@@ -37,7 +37,7 @@
 
 ```mermaid
 flowchart LR
-    CAD["Phase 1 (COMPLETE): Fusion 360 V3 Kinematic CAD + Printable STLs"] --> FW["Phase 2 (Next): ESP32 50 Hz IK Gait Engine + Calibration Web UI"]
-    FW --> RL["Phase 3: MuJoCo 8-DOF Digital Twin + Sim2Real RL Policy"]
-    RL --> GER["Phase 4: Raspberry Pi 3 + Camera + Gemini Robotics-ER Brain"]
+    CAD["Phase 1 (COMPLETE): Fusion 360 V3 Kinematic CAD + Printable STLs"] --> FW["Phase 2 (COMPLETE): ESP32 50 Hz Gait Engine + Drone Dual-Joystick Web UI"]
+    FW --> RL["Phase 3 (COMPLETE): Multi-Center Residual PPO + Active Spring/Push Recovery on ESP32"]
+    RL --> GER["Phase 4 (Next): Raspberry Pi 3 + Camera + Gemini Robotics-ER Brain"]
 ```

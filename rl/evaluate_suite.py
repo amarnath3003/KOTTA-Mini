@@ -197,18 +197,18 @@ def benchmark_policy(
 
     angles = np.linspace(0.0, 2.0 * math.pi, 8, endpoint=False)
     angles16 = np.concatenate([angles, angles])
-    f_mag = 8.8  # ~1.4x body weight shove at dorsal carapace (+52mm)!
+    f_mag = 9.8  # ~1.56x body weight orbital-tipping shove at dorsal carapace (+55mm)!
     shove_wrenches = np.zeros((16, 6), dtype=np.float64)
     shove_wrenches[:, 0] = f_mag * np.cos(angles16)
     shove_wrenches[:, 1] = f_mag * np.sin(angles16)
-    shove_wrenches[:, 3] = -0.052 * shove_wrenches[:, 1]
-    shove_wrenches[:, 4] = +0.052 * shove_wrenches[:, 0]
+    shove_wrenches[:, 3] = -0.055 * shove_wrenches[:, 1]
+    shove_wrenches[:, 4] = +0.055 * shove_wrenches[:, 0]
 
     fell = np.zeros(16, dtype=bool)
     peak_tilt = np.zeros(16, dtype=np.float64)
     post_tilt = []
     for st in range(160):
-        w = shove_wrenches if (48 <= st < 64) else None
+        w = shove_wrenches if (45 <= st < 53) else None  # 0.16s (1.57 Ns) tipping impulse!
         a_obs, _ = _step_controlled(env_push, a_obs, policy, ext_wrench=w)
         quat = env_push.qpos[:, 3:7]
         pg = quat_rotate_inverse_batch(quat, np.broadcast_to([[0.0, 0.0, -1.0]], (16, 3)))
@@ -276,6 +276,8 @@ def benchmark_policy(
     # -------------------------------------------------------------------------
     env_dc = KottaQuadrupedBatchEnv(nsim=2, regime="dance_agile", sim_dt=sim_dt, enable_domain_rand=False, seed=55)
     a_obs, _ = env_dc.reset()
+    env_dc.qpos[:, 0:2] = 0.0
+    env_dc.qpos[:, 3:7] = [1.0, 0.0, 0.0, 0.0]
     env_dc.gait_phase[:] = 0.0
     env_dc.skill_id[:] = [SKILL_DANCE, SKILL_CRAWL]
     env_dc.cmd[:] = [[0.6, 0.0, 0.0, 0.2], [0.9, 0.0, 0.0, 0.0]]

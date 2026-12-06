@@ -83,6 +83,10 @@ enum SkillId : int {{
   SKILL_DANCE        = 3
 }};
 
+static inline float clampf_rl(float v, float lo, float hi) {{
+  return v < lo ? lo : (v > hi ? hi : v);
+}}
+
 static constexpr float SH_RAD = 0.3839724f; // 22 deg hip yaw
 static constexpr float KH_RAD = 0.4886922f; // 28 deg collective knee heave
 static constexpr float KP_RAD = 0.2617994f; // 15 deg body pitch synergy
@@ -133,10 +137,6 @@ static const float MAX_RAD[8] = {{
 {_fmt_float_array("W3", w3)}
 
 {_fmt_float_array("B3", b3)}
-
-static inline float clampf_rl(float v, float lo, float hi) {{
-  return v < lo ? lo : (v > hi ? hi : v);
-}}
 
 static inline void swingStance3(float phase, float duty, float &hipNorm, float &lift, float &scull) {{
   float p = phase - floorf(phase);

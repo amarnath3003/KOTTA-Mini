@@ -21,7 +21,7 @@
   <a href="#-mechanical--internal-anatomy"><strong>CAD Gallery</strong></a> •
   <a href="#-build-your-own-kotta-mini"><strong>Build Guide</strong></a> •
   <a href="#-mujoco-studio-digital-twin"><strong>MuJoCo Sim</strong></a> •
-  <a href="#-residual-ppo-reinforcement-learning-wip"><strong>Residual RL</strong></a> •
+  <a href="#-residual-ppo-reinforcement-learning"><strong>Residual RL</strong></a> •
   <a href="#-repository-structure"><strong>Folder Map</strong></a>
 </p>
 
@@ -235,20 +235,24 @@ uv pip install --python .venv/Scripts/python.exe "mujoco>=4.1.0" numpy
 
 ---
 
-## 🧠 Residual PPO Reinforcement Learning (WIP)
+## 🧠 Residual PPO Reinforcement Learning
 
-The [`rl/`](rl/) stack upgrades KOTTA-mini's open-loop gaits into an adaptive, closed-loop **Asymmetric Residual PPO** controller designed to run directly on the **ESP32 at 50 Hz (`~124 KB` Flash `PROGMEM`, `< 0.5 ms` inference)**:
+The [`rl/`](rl/) stack upgrades KOTTA-mini's open-loop gaits into an adaptive, closed-loop **Asymmetric Residual PPO** controller exported directly to the **ESP32 at 50 Hz (`124.7 KB` Flash `PROGMEM`, `0 B` heap, `~450 µs` inference)**:
 
-- **Drone Mode-2 Dual-Joystick Control:** Continuous `(vx, vy, wz, height)` commands across **Omni Trot**, **Active Spring Stand**, **4-Beat Crawl**, and **4-Bar Dance**.
-- **32-Thread Vectorized Closed-Loop Physics:** Uses `mujoco.batch.Batch` on the exact `mjEQ_CONNECT` 4-bar + O-ring tendon model with friction (`μ = 0.32–1.25`), Stage 2 RasPi 3 mass (`+55 g`), servo trim, and IMU-dropout domain randomization.
-- **4 Specialist Training Centers → 1 Unified Policy:**
-  1. `walk_omni` — Omnidirectional drone-joystick velocity & crab tracking.
-  2. `push_recovery` — 360° horizontal shoves, sustained tugs & carapace tipping recovery.
-  3. `spring_compliance` — Active downward-press virtual suspension spring cooperating with the physical O-ring tendons.
-  4. `dance_agile` — Stabilized 4-bar expressive choreography & precision rough-ground crawl.
-  5. **DAgger Distillation + Joint PPO Fine-Tuning** (`rl/fuse_and_finetune.py`) → Exports directly to `firmware/esp32_kotta_v4/src/kotta_rl_policy.h` (`rl/export_esp32.py`).
+- **Drone Mode-2 Dual-Joystick Control (`http://192.168.4.1` & MuJoCo Studio):** Continuous `(vx, vy, wz, height)` commands across **Omni Trot**, **Active Spring Stand**, **4-Beat Crawl**, and **4-Bar Dance**.
+- **32-Thread Vectorized Closed-Loop Physics:** Trained across **18M+ steps** on `mujoco.batch.Batch` using the exact `mjEQ_CONNECT` 4-bar + O-ring tendon model with friction (`μ = 0.32–1.25`), Stage 2 RasPi 3 mass (`+55 g`), servo trim, and IMU-dropout domain randomization.
+- **4 Specialist Training Centers → 1 Unified ESP32 Policy (`1000 Hz` Verified):**
+  1. `walk_omni` — Cuts drone-joystick velocity RMSE by **`26.9%`** (`73.9 → 54.0 mm/s`), Bare-PLA + RasPi3 RMSE by **`30.9%`** (`76.5 → 52.8 mm/s`), and boosts lateral crab speed **`+59%`** (`46.5 → 74.0 mm/s` with `4.5 mm` cross-drift).
+  2. `push_recovery` — Survives 360° dorsal-carapace tipping shoves (`50.0%` vs `43.8%` at extreme `9.8 N` / `1.56×` body weight) and `93.8–100%` sustained `4.8 N` tether pulls.
+  3. `spring_compliance` — Achieves **`10.81 mm` active suspension yield** under `-4.8 N` downward press (`33.8×` more compliant than rigid `0.32 mm` open-loop!), cooperating with the 4 Nitrile O-ring tendons and rebounding within **`0.10 mm`** on release.
+  4. `dance_agile` — Stabilizes the 4-bar expressive dance (`31.5 mm` FR paw-wave salute, `+48.6%` over open-loop) and `62.3 mm/s` 4-beat crawl with zero falls.
+  5. **DAgger Distillation + Joint PPO Fusion** ([`rl/fuse_and_finetune.py`](rl/fuse_and_finetune.py)) → Verified to **`1.05e-6 rad`** closed-loop parity against native C++17 [`firmware/esp32_kotta_v4/src/kotta_rl_policy.h`](firmware/esp32_kotta_v4/src/kotta_rl_policy.h).
 
-See [**`rl/README.md`**](rl/README.md) for training commands and architecture details.
+<div align="center">
+  <img src="docs/media/kotta_rl_verification_report.png" alt="KOTTA-mini V4 Multi-Center Residual PPO 1000 Hz Verification" width="96%" />
+</div>
+
+See [**`rl/README.md`**](rl/README.md) for training, benchmarking, and C++ parity commands.
 
 ---
 
@@ -289,7 +293,7 @@ KOTTA-Mini/
 
 - [x] **Phase 1 — Parametric CAD & Printable V4 Hardware:** 40-joint Fusion 360 assembly, `0.00 mm³` interference, 14 bed-oriented PLA STLs, O-ring hooks, ventral battery door, and full visual build docs.
 - [x] **Phase 2 — ESP32 Firmware & MuJoCo 4.1 Digital Twin:** `1500 µs` safe zero-calibration boot, Wi-Fi NVS trim UI (`192.168.4.1`), 50 Hz gaits, real-world `633.6 g` URDF, and live MuJoCo Studio testbed.
-- [ ] **Phase 3 — Unified Multi-Center Residual PPO → ESP32:** Converged 4-center Residual PPO distilled into one `< 0.5 ms` ESP32 policy + phone dual-joystick Web UI & live MuJoCo perturbation lab *(actively in progress in `rl/`!)*.
+- [x] **Phase 3 — Unified Multi-Center Residual PPO → ESP32:** Converged 4-center Residual PPO distilled & joint-PPO fused into one `~450 µs` ESP32 `PROGMEM` policy (`kotta_rl_policy.h`), Drone Mode-2 Dual-Joystick phone Web UI (`192.168.4.1`), and live MuJoCo Studio 3D Perturbation & Spring Lab.
 - [ ] **Phase 4 — Stage 2 Edge Vision & AI Autonomy:** Raspberry Pi 3 Model B on dorsal canopy standoffs + front nose camera + Gemini Robotics-ER high-level task planning over `115200 bps` UART.
 
 ---

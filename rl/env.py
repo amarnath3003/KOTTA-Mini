@@ -504,21 +504,21 @@ class KottaQuadrupedBatchEnv:
                     self.pert_next_step[wid] = st + int(self.rng.integers(80, 160))
 
             elif sc == 1:
-                # Push / Pull Specialist: spans true dynamic tipping boundary (6.5..11.2N @ 4.2..5.8cm arm)!
+                # Push / Pull Specialist: calibrated to KOTTA-mini's orbital-energy tipping transition (1.1..1.85 Ns)!
                 ang = self.rng.uniform(0.0, 2.0 * math.pi)
-                if self.rng.random() < 0.70:
-                    f_mag = self.rng.uniform(6.2, 11.2)
-                    dur = int(self.rng.integers(12, 20))
+                if self.rng.random() < 0.72:
+                    f_mag = self.rng.uniform(6.5, 11.2)
+                    dur = int(self.rng.integers(6, 11))  # 0.12 - 0.22s realistic sharp shove!
                 else:
-                    f_mag = self.rng.uniform(3.2, 6.2)
-                    dur = int(self.rng.integers(28, 60))
+                    f_mag = self.rng.uniform(2.8, 5.4)
+                    dur = int(self.rng.integers(25, 55))  # 0.50 - 1.10s sustained tether pull!
                 fx = f_mag * math.cos(ang)
                 fy = f_mag * math.sin(ang)
-                fz = self.rng.uniform(-1.5, 1.0)
-                z_arm = self.rng.uniform(0.042, 0.058)
-                self.ext_force_target[wid] = [fx, fy, fz, -z_arm * fy, z_arm * fx, self.rng.uniform(-0.10, 0.10)]
+                fz = self.rng.uniform(-1.5, 0.8)
+                z_arm = self.rng.uniform(0.045, 0.058)
+                self.ext_force_target[wid] = [fx, fy, fz, -z_arm * fy, z_arm * fx, self.rng.uniform(-0.08, 0.08)]
                 self.pert_end_step[wid] = st + dur
-                self.pert_next_step[wid] = st + dur + int(self.rng.integers(20, 46))
+                self.pert_next_step[wid] = st + dur + int(self.rng.integers(22, 48))
 
             elif sc == 2:
                 # Spring Compliance Specialist: downward hand press (-1.2N to -6.8N) + off-center eccentricity!
@@ -865,17 +865,18 @@ class KottaQuadrupedBatchEnv:
 
         # Under active push/press disturbance, relax residual penalty so policy uses full stroke!
         has_disturb = (np.linalg.norm(self.ext_force_cur[:, 0:3], axis=1) > 0.8)
-        res_weight = np.where(has_disturb | (self.sub_center == 2), 0.008, 0.055)
+        res_weight = np.where(self.sub_center == 2, 0.001, np.where(has_disturb, 0.004, 0.045))
+        rate_weight = np.where(self.sub_center == 2, 0.015, 0.032)
 
         # Center-specific reward weighting (normalized cleanly per step * control_dt)
         sc = self.sub_center
-        w_vel = np.where(sc == 0, 3.6, np.where(sc == 1, 2.2, np.where(sc == 2, 1.4, 2.4)))
-        w_wz = np.where(sc == 0, 2.0, np.where(sc == 1, 1.3, np.where(sc == 2, 1.0, 1.5)))
-        w_spring = np.where(sc == 2, 5.2, np.where(sc == 1, 1.4, 1.2))
-        w_up = np.where(sc == 1, 3.2, np.where(sc == 2, 2.6, 1.8))
+        w_vel = np.where(sc == 0, 3.8, np.where(sc == 1, 2.4, np.where(sc == 2, 1.2, 2.5)))
+        w_wz = np.where(sc == 0, 2.2, np.where(sc == 1, 1.5, np.where(sc == 2, 1.0, 1.6)))
+        w_spring = np.where(sc == 2, 6.5, np.where(sc == 1, 1.8, 1.2))
+        w_up = np.where(sc == 1, 3.8, np.where(sc == 2, 2.8, 1.8))
 
         # Extra damping penalty on vertical bounce; allow brisk spring yield when target moves!
-        vz_pen = np.where(sc == 2, 0.25 * (lin_vel[:, 2] ** 2), 1.4 * np.where(is_dance, 0.1, 1.0) * (lin_vel[:, 2] ** 2))
+        vz_pen = np.where(sc == 2, 0.15 * (lin_vel[:, 2] ** 2), 1.4 * np.where(is_dance, 0.1, 1.0) * (lin_vel[:, 2] ** 2))
         wxy_pen = np.where(is_dance, 0.015, 0.05) * np.sum(ang_vel[:, 0:2] ** 2, axis=1)
 
         # Belly bottom-out penalty (keel is 17.5mm below base_link -> base_z < 0.030m is near-touch)
@@ -890,8 +891,8 @@ class KottaQuadrupedBatchEnv:
             + 0.35  # Alive bonus (kept modest so policy never freezes!)
             - vz_pen
             - wxy_pen
-            - 0.035 * act_rate_sq
-            - 0.015 * act_accel_sq
+            - rate_weight * act_rate_sq
+            - 0.012 * act_accel_sq
             - res_weight * act_mag_sq
             - 1.20 * sg90_overload
             - belly_pen

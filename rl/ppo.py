@@ -230,8 +230,8 @@ def train_ppo(
                 if b_anchor_mean is not None and bc_anchor_coef > 0.0:
                     cur_mean = model.act_mean(b_obs[mb_idx])
                     bc_loss = torch.mean((cur_mean - b_anchor_mean[mb_idx]) ** 2)
-                    # Decay anchor gently over training so joint PPO can exceed teachers!
-                    loss = loss + (bc_anchor_coef * frac) * bc_loss
+                    # Retain a 30% specialist trust floor so rare specialist skills never regress!
+                    loss = loss + (bc_anchor_coef * max(0.30, frac)) * bc_loss
 
                 optimizer.zero_grad()
                 loss.backward()

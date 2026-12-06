@@ -21,10 +21,10 @@ from rl.networks import NumpyResidualPolicy
 from rl.ppo import PPOConfig, train_ppo
 
 SPECIALIST_SPECS = [
-    ("walk_omni",         200, 3.5e-4, 0.28),
-    ("push_recovery",     200, 3.5e-4, 0.32),
-    ("spring_compliance", 220, 4.0e-4, 0.34),
-    ("dance_agile",       180, 3.5e-4, 0.28),
+    ("walk_omni",         210, 4.5e-4, 0.25),
+    ("push_recovery",     220, 4.5e-4, 0.27),
+    ("spring_compliance", 240, 5.5e-4, 0.28),
+    ("dance_agile",       180, 4.5e-4, 0.24),
 ]
 
 
